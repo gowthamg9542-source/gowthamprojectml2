@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Fitness Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Smart Fitness Agent</h1>
+      <p>Enter exercise details to estimate the likely target body part.</p>
+
+      <form method="post">
+        <label>Exercise Type</label>
+        <input name="exercise_type" value="{{ exercise_type or '' }}" required />
+
+        <label>Equipment</label>
+        <input name="equipment" value="{{ equipment or '' }}" required />
+
+        <label>Level</label>
+        <input name="level" value="{{ level or '' }}" required />
+
+        <label>Rating</label>
+        <input type="number" step="0.1" name="rating" value="{{ rating or 0 }}" required />
+
+        <button type="submit">Predict Body Part</button>
+      </form>
+
+      {% if prediction %}
+      <div class="result">
+        <h2>Predicted Body Part</h2>
+        <p>{{ prediction }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
