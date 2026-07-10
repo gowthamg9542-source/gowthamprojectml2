@@ -5,17 +5,36 @@ from pathlib import Path
 import pandas as pd
 from flask import Flask, render_template, request
 
+from train_model import build_model
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "fitness_model.pkl"
+SCALER_PATH = BASE_DIR / "scaler.pkl"
+LABEL_ENCODER_PATH = BASE_DIR / "label_encoder.pkl"
 
 
 def load_artifacts():
-    with open(BASE_DIR / "fitness_model.pkl", "rb") as f:
-        model = pickle.load(f)
-    with open(BASE_DIR / "scaler.pkl", "rb") as f:
-        scaler_payload = pickle.load(f)
-    with open(BASE_DIR / "label_encoder.pkl", "rb") as f:
-        label_encoder = pickle.load(f)
+    artifact_paths = [MODEL_PATH, SCALER_PATH, LABEL_ENCODER_PATH]
+    if not all(path.exists() for path in artifact_paths):
+        build_model()
+
+    try:
+        with open(MODEL_PATH, "rb") as f:
+            model = pickle.load(f)
+        with open(SCALER_PATH, "rb") as f:
+            scaler_payload = pickle.load(f)
+        with open(LABEL_ENCODER_PATH, "rb") as f:
+            label_encoder = pickle.load(f)
+    except (FileNotFoundError, pickle.UnpicklingError, EOFError, AttributeError):
+        build_model()
+        with open(MODEL_PATH, "rb") as f:
+            model = pickle.load(f)
+        with open(SCALER_PATH, "rb") as f:
+            scaler_payload = pickle.load(f)
+        with open(LABEL_ENCODER_PATH, "rb") as f:
+            label_encoder = pickle.load(f)
+
     return model, scaler_payload, label_encoder
 
 

@@ -1,5 +1,6 @@
 import os
 import pickle
+import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -8,8 +9,11 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 
 BASE_DIR = Path(__file__).resolve().parent
+DATASET_DIR = BASE_DIR / "dataset"
+DATASET_DIR.mkdir(parents=True, exist_ok=True)
 DATASET_CANDIDATES = [
-    BASE_DIR / "dataset" / "gym_exercise_data.csv",
+    DATASET_DIR / "gym_exercise_data.csv",
+    BASE_DIR / "gym_exercise_data.csv",
     BASE_DIR.parent / "megaGymDataset.csv",
 ]
 
@@ -17,6 +21,10 @@ DATASET_CANDIDATES = [
 def find_dataset_path():
     for path in DATASET_CANDIDATES:
         if path.exists():
+            if path != DATASET_DIR / "gym_exercise_data.csv":
+                target_path = DATASET_DIR / "gym_exercise_data.csv"
+                shutil.copyfile(path, target_path)
+                return target_path
             return path
     raise FileNotFoundError("Could not find a dataset file in the project folder or workspace root.")
 
